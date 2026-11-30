@@ -44,6 +44,12 @@ func resolveLogger(c *config) error {
 	return nil
 }
 
+// singleLine strips CR and LF from a value that came from a caller or a URL (a percent-encoded
+// newline survives URL parsing), so it cannot forge a log line under a handler that does not quote.
+func singleLine(s string) string {
+	return strings.ReplaceAll(strings.ReplaceAll(s, "\r", ""), "\n", "")
+}
+
 // attempt is what one try of a request tells the log.
 type attempt struct {
 	method     string
@@ -61,8 +67,8 @@ func (c config) logAttempt(ctx context.Context, a attempt) {
 		return
 	}
 	c.logger.LogAttrs(ctx, slog.LevelDebug, "hushscript request",
-		slog.String("method", a.method),
-		slog.String("path", a.path),
+		slog.String("method", singleLine(a.method)),
+		slog.String("path", singleLine(a.path)),
 		slog.Int("status", a.status),
 		slog.Int("attempt", a.number),
 		slog.Int64("duration_ms", a.duration.Milliseconds()),

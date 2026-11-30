@@ -243,3 +243,38 @@ func TestBackoffAndJitterBoundaries(t *testing.T) {
 		}
 	}
 }
+
+// rawHandler writes each record as its message and its attribute values with no quoting or escaping,
+// the worst case for a value that holds a line break.
+type rawHandler struct{ buf *bytes.Buffer }
+
+func (rawHandler) Enabled(context.Context, slog.Level) bool { return true }
+
+func (h rawHandler) Handle(_ context.Context, r slog.Record) error {
+	h.buf.WriteString(r.Message)
+	r.Attrs(func(a slog.Attr) bool {
+		h.buf.WriteString(" " + a.Key + "=" + a.Value.String())
+		return true
+	})
+	h.buf.WriteString("\n")
+	return nil
+}
+
+func (h rawHandler) WithAttrs([]slog.Attr) slog.Handler { return h }
+func (h rawHandler) WithGroup(string) slog.Handler      { return h }
+
+func TestLogValuesWithLineBreaksCannotForgeALogLine(t *testing.T) {
+	var buf bytes.Buffer
+	srv := newScriptedServer(t, okBody)
+	c := newTestClient(t, srv.URL, newFakeClock(), WithLogger(slog.New(rawHandler{&buf})), WithMaxRetries(0))
+	if _, err := do(t, c, http.MethodGet, "/v1/account%0D%0Ahushscript request method=GET path=/forged status=200", ""); err != nil {
+		t.Fatal(err)
+	}
+	lines := logLines(&buf)
+	if len(lines) != 1 || !strings.HasPrefix(lines[0], "hushscript request ") {
+		t.Fatalf("a path with a line break forged a log line: %q", buf.String())
+	}
+	if strings.ContainsAny(buf.String()[:buf.Len()-1], "\r\n") {
+		t.Errorf("a line break reached the log: %q", buf.String())
+	}
+}
