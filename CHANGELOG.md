@@ -5,7 +5,11 @@
 
 ### Bug Fixes
 
-* strip line breaks from logged request paths ([b3d624b](https://github.com/Hushscript/hushscript-sdk-go/commit/b3d624ba4acc8b8981a120e8c5cee6bc58759358))
+* strip line breaks from logged request methods and paths, so a crafted path cannot forge a log line ([b3d624b](https://github.com/Hushscript/hushscript-sdk-go/commit/b3d624ba4acc8b8981a120e8c5cee6bc58759358))
+
+### Dependencies
+
+* `github.com/oapi-codegen/runtime` v1.9.1 (was v1.8.0)
 
 ## [1.2.1](https://github.com/Hushscript/hushscript-sdk-go/compare/v1.2.0...v1.2.1) (2026-11-27)
 
