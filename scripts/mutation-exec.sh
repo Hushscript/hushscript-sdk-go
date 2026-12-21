@@ -40,7 +40,7 @@ phase() {
   elapsed=$(( $(date +%s%3N) - start ))
   cat "$work/output"
   if [ "$status" -eq 124 ] || grep -Eq '^panic: test timed out after ' "$work/output"; then
-    result=timeout
+    result="timeout"
   elif [ "$name" = build ]; then
     if [ "$status" -eq 0 ] && [ -x "$work/tests" ]; then result=passed
     elif [ "$status" -eq 1 ] && awk '
