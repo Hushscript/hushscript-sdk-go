@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.2.3](https://github.com/Hushscript/hushscript-sdk-go/compare/v1.2.2...v1.2.3) (2026-12-21)
+
+
+### Bug Fixes
+
+* **deps:** bump github.com/oapi-codegen/runtime to v1.10.0 ([5e3687a](https://github.com/Hushscript/hushscript-sdk-go/commit/5e3687ab801a30d98a1de3348543835d35f08c7b))
+
 ## [1.2.2](https://github.com/Hushscript/hushscript-sdk-go/compare/v1.2.1...v1.2.2) (2026-12-01)
 
 
