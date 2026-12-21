@@ -71,7 +71,7 @@ const stored = (target = sha, type = 'commit') => ({ref: `refs/tags/${tag}`, obj
 
 test('lint and ci enforce the release regressions in the pinned offline container', () => {
   const recipes = readFileSync(resolve(root, 'justfile'), 'utf8');
-  assert.match(recipes, /node_image := "node:26-trixie-slim@sha256:abe7e5a82b61a8ef67b315b85497c9e65173387ccf2f4a029248184b8e020be5"/);
+  assert.match(recipes, /node_image := "node:26-trixie-slim@sha256:a74d637856659a6f5bb7e8e815a0c9c0be1901711ae0d0279c1e8a53e8d0c27e"/);
   const lint = recipes.split('lint version=floor:')[1].split('\n\n')[0];
   assert.match(lint, /run\(\) \{ docker run .*--network none/);
   assert.match(lint, /run --label codex.adhoc=1 \{\{node_image\}\} timeout 60 node --test scripts\/release-candidate.test.mjs/);
