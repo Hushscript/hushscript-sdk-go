@@ -63,8 +63,8 @@ func TestTheGoldenListIsExactlyWhatTheSuiteShips(t *testing.T) {
 	for i, g := range all {
 		names[i] = g.File
 	}
-	if len(names) != scenario.Expect.Result.Checked || len(names) != 72 {
-		t.Fatalf("%d goldens listed, the scenario checks %d (72 expected)", len(names), scenario.Expect.Result.Checked)
+	if len(names) != scenario.Expect.Result.Checked || len(names) != 80 {
+		t.Fatalf("%d goldens listed, the scenario checks %d (80 expected)", len(names), scenario.Expect.Result.Checked)
 	}
 	slices.Sort(names)
 	if len(slices.Compact(slices.Clone(names))) != len(names) {
@@ -101,7 +101,7 @@ func TestEveryGoldenIsRenderedByteForByte(t *testing.T) {
 			matched++
 		})
 	}
-	if matched != 72 {
-		t.Errorf("%d goldens matched, want 72", matched)
+	if matched != 80 {
+		t.Errorf("%d goldens matched, want 80", matched)
 	}
 }

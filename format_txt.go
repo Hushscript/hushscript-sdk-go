@@ -16,7 +16,7 @@ func textBlocks(utterances []Utterance, merge bool) []textBlock {
 	var blocks []textBlock
 	for _, u := range utterances {
 		if last := len(blocks) - 1; merge && last >= 0 && blocks[last].speaker == u.Speaker {
-			blocks[last].text += " " + u.Text
+			blocks[last].text = joinUtterances(blocks[last].text, u.Text)
 			continue
 		}
 		blocks = append(blocks, textBlock{speaker: u.Speaker, speakerName: u.SpeakerName, startMs: u.StartMs, text: u.Text})

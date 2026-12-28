@@ -10,7 +10,7 @@ import (
 )
 
 // Transcripts are the transcript fixtures (fixtures/transcripts, without .json).
-var Transcripts = []string{"escapes", "long-utterances", "multi-renamed", "no-labels", "one-speaker", "over-hour", "translated"}
+var Transcripts = []string{"escapes", "long-utterances", "multi-renamed", "no-labels", "one-speaker", "over-hour", "translated", "unspaced-scripts"}
 
 // Only this transcript has translation and cleaned goldens, named <name>.<variant>.<language>.<ext>.
 const languageTranscript = "translated"

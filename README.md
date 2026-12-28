@@ -244,7 +244,8 @@ _ = os.WriteFile("meeting.txt", []byte(transcript.Text(&hushscript.TextOptions{T
 ```
 
 The output is byte for byte what the Hushscript app exports. `SRT` and `VTT` wrap lines into caption
-cues by default; pass `Captions: hushscript.Bool(false)` for one cue per utterance.
+cues by default; pass `Captions: hushscript.Bool(false)` for one cue per utterance. Scripts without
+spaces (Chinese, Japanese, Thai and others) wrap at word or phrase breaks with their own line length.
 
 ## Agents: sign up without a human account
 

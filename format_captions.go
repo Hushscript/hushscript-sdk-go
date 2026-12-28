@@ -7,7 +7,6 @@ import (
 
 // Caption limits (spec 6.2). Line length is counted in UTF-16 code units, as the app does.
 const (
-	maxCaptionChars = 42
 	maxCaptionLines = 2
 	maxCueMs        = 7000
 )
@@ -51,47 +50,49 @@ func roundHalfUp(x float64) int {
 	return int(floor)
 }
 
-// wrapIntoCues word-wraps text into cues of at most maxLines lines of maxChars; an overlong word keeps
-// a line to itself. Text without a word gives one empty cue.
-func wrapIntoCues(text string, maxChars, maxLines int) []string {
+// wrapIntoCues cuts text, spoken over spanMs, into cues of at most two lines, breaking where the script
+// allows. Speech too slow for full cues gets shorter ones, so that a cue's share of the span stays
+// within 7000 ms, but never below half a line. A word with no break in it keeps its own line, however
+// long. Text without a word gives one empty cue.
+func wrapIntoCues(text string, spanMs int) []string {
 	words := strings.FieldsFunc(text, isJSSpace)
 	if len(words) == 0 {
 		return []string{""}
 	}
-	var cues, lines []string
-	line, lineLen := "", 0
-	flushLine := func() {
-		if line != "" {
-			lines = append(lines, line)
-		}
-		line, lineLen = "", 0
-	}
-	flushCue := func() {
-		flushLine()
-		if len(lines) > 0 {
-			cues = append(cues, strings.Join(lines, "\n"))
-		}
-		lines = nil
-	}
+	t := newCaptionText(words)
+	total := len(words) - 1
 	for _, word := range words {
-		wordLen := utf16Len(word)
-		candidate, candidateLen := word, wordLen
-		if line != "" {
-			candidate, candidateLen = line+" "+word, lineLen+1+wordLen
-		}
-		if candidateLen <= maxChars {
-			line, lineLen = candidate, candidateLen
-			continue
-		}
-		flushLine()
-		if len(lines) >= maxLines {
-			flushCue()
-		}
-		line, lineLen = word, wordLen
+		total += utf16Len(word)
 	}
-	flushCue()
-	if len(cues) == 0 {
-		return []string{""}
+	halfLine := (t.lineChars + 1) / 2
+	cueChars := math.MaxInt
+	if spanMs > maxCueMs {
+		cueChars = max(halfLine, int(int64(total)*maxCueMs/int64(spanMs)))
+	}
+
+	var cues []string
+	for from := 0; from < len(t.cp); {
+		var lines []string
+		used := 0
+		for len(lines) < maxCaptionLines && from < len(t.cp) {
+			left := cueChars - used
+			if len(lines) > 0 {
+				left-- // the space that replaces the line break
+			}
+			end := t.lineEnd(from, left)
+			line := t.render(from, end)
+			length := utf16Len(line)
+			if len(lines) > 0 {
+				if length > left || (left < halfLine && end < len(t.cp)) {
+					break
+				}
+				used++
+			}
+			lines = append(lines, line)
+			used += length
+			from = end
+		}
+		cues = append(cues, strings.Join(lines, "\n"))
 	}
 	return cues
 }
@@ -105,15 +106,15 @@ func utteranceCues(utterances []Utterance) []cue {
 	return cues
 }
 
-// segmentCaptions re-cuts utterances into readable cues: lines of at most 42 characters, two lines to
-// a cue, the utterance span split by character share, and every cue, the last of an utterance
-// included, capped at 7000 ms. Cue positions come from the cumulative character share, so the cap
+// segmentCaptions re-cuts utterances into readable cues: lines of the script's length, two lines to a
+// cue, the utterance span split by character share, and every cue, the last of an utterance included,
+// capped at 7000 ms. Cue positions come from the cumulative character share, so the cap
 // never shifts a later cue.
 func segmentCaptions(utterances []Utterance) []cue {
 	var out []cue
 	for _, u := range utterances {
-		chunks := wrapIntoCues(u.Text, maxCaptionChars, maxCaptionLines)
 		span := max(0, u.EndMs-u.StartMs)
+		chunks := wrapIntoCues(u.Text, span)
 		total := 0
 		for _, chunk := range chunks {
 			total += utf16Len(chunk)

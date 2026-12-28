@@ -275,8 +275,9 @@ func (t *Transcript) UtterancesFor(language string) []Utterance {
 type FormatOptions struct {
 	// Language is a translation locale or "cleaned"; "" and an unknown locale give the original.
 	Language string
-	// Captions re-cuts the text into cues of at most two lines of 42 characters; nil means true. False
-	// gives one cue per utterance.
+	// Captions re-cuts the text into cues of at most two lines, the line length set by the script (42
+	// characters for Latin text, 35 for Thai, 16 for Chinese); nil means true. False gives one cue per
+	// utterance.
 	Captions *bool
 }
 
