@@ -184,9 +184,10 @@ func TestCaptionsSplitTheSpanByCharacterShareAndCapEveryCue(t *testing.T) {
 	if got != want {
 		t.Errorf("SRT = %q\nwant %q", got, want)
 	}
-	// 91 s: both cues would run longer than 7 s, and the last one is capped too, from its own start.
+	// 91 s: speech this slow gets one line to a cue, and every cue, the last included, is capped at 7 s
+	// from its own start.
 	long := transcriptWith(t, list(one("", 10000, 101000, text)), "").SRT(nil)
-	if !strings.Contains(long, "00:00:10,000 --> 00:00:17,000") || !strings.Contains(long, "00:01:11,000 --> 00:01:18,000") {
+	if !strings.Contains(long, "00:00:10,000 --> 00:00:17,000") || !strings.Contains(long, "00:01:10,667 --> 00:01:17,667") {
 		t.Errorf("cues were not capped at 7000 ms: %q", long)
 	}
 	short := transcriptWith(t, list(one("", 0, 20000, "just a few words")), "").VTT(nil)
@@ -201,7 +202,7 @@ func TestAnOverlongWordKeepsALineAndAnEmptyTextIsOneCue(t *testing.T) {
 	if want := "1\n00:00:00,000 --> 00:00:01,962\nx\n" + word + "\n\n2\n00:00:01,962 --> 00:00:02,000\ny"; got != want {
 		t.Errorf("SRT = %q, want %q", got, want)
 	}
-	if cues := wrapIntoCues("  \u00a0\n ", 42, 2); len(cues) != 1 || cues[0] != "" {
+	if cues := wrapIntoCues("  \u00a0\n ", 1000); len(cues) != 1 || cues[0] != "" {
 		t.Errorf("blank text = %q", cues)
 	}
 	empty := transcriptWith(t, list(one("A", 0, 1000, "")), "")
