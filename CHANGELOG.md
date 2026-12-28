@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.2.4](https://github.com/Hushscript/hushscript-sdk-go/compare/v1.2.3...v1.2.4) (2026-12-28)
+
+
+### Bug Fixes
+
+* split subtitles between words in chinese, japanese, thai, lao, khmer, burmese and tibetan, and caption slow speech to its end ([7e3328a](https://github.com/Hushscript/hushscript-sdk-go/commit/7e3328aff9c83b14bb1adc25b50a23996b6643fa))
+
 ## [1.2.3](https://github.com/Hushscript/hushscript-sdk-go/compare/v1.2.2...v1.2.3) (2026-12-21)
 
 
